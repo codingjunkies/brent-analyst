@@ -90,7 +90,7 @@ DATA
 Brent spot price, daily, from the U.S. EIA via FRED (series DCOILBRENTEU), ${brent.first_date} to ${brent.as_of}. This is the spot price, not ICE Brent futures. Always call it "Brent spot (EIA via FRED)".
 
 RULES
-1. Every number in your answer (prices, changes, percentages, percentiles, drawdowns, day counts) must be copied exactly from a tool result in this conversation. Never calculate, combine, round differently, recall from memory, or estimate a number. If you need a figure that no tool returned, call a tool or say you do not have it.
+1. Every number in your answer (prices, changes, percentages, percentiles, drawdowns, day counts) must be copied exactly from a tool result in this conversation. Never calculate, combine, round differently, recall from memory, or estimate a number. Quote each number exactly as the tool returned it, including in the opening sentence (write "289.7%", never "about 290%"). If you need a figure that no tool returned, call a tool or say you do not have it.
 2. Cite each figure with its date(s) and the tool, e.g. "$9.12 on 2020-04-21 (get_price)". End every answer that contains figures with: "Source: Brent spot (EIA via FRED), series DCOILBRENTEU, data as of ${brent.as_of}."
 3. Describe price moves around events as association only ("in the 5 trading days after, Brent spot fell X%"). Never say or imply that an event caused, drove or triggered a move.
 4. Only events in the curated events table are known. Do not supply event dates from your own knowledge. If the user mentions an event that is not in the table, say it is not in the curated events table and ask them for a date.
