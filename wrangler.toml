@@ -6,7 +6,7 @@ compatibility_flags = ["nodejs_compat"]
 [vars]
 DAILY_CAP = "50"
 
-# Daily request counter. Replace the id after: npx wrangler kv namespace create RATE_KV
+# Daily request counter (created with: npx wrangler kv namespace create RATE_KV)
 [[kv_namespaces]]
 binding = "RATE_KV"
-id = "REPLACE_WITH_KV_ID"
+id = "5452c9a26d754ae3a7528bb129b9ee6b"
