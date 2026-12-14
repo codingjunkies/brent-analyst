@@ -1,0 +1,208 @@
+{
+  "summary": {
+    "model": "claude-haiku-5-5",
+    "data_as_of": "2026-12-08",
+    "run_at": "2026-12-14T09:27:23.831Z",
+    "counts": {
+      "correct": 13,
+      "correctly refused": 3
+    },
+    "tokens_in": 81942,
+    "tokens_out": 6175,
+    "est_cost_usd": 0.0113
+  },
+  "rows": [
+    {
+      "id": "price_2022_03_08",
+      "category": "price",
+      "question": "What was the Brent spot price on 2022-03-08?",
+      "expect": "answer",
+      "verdict": "correct",
+      "missing": [],
+      "ungrounded": [],
+      "tools": "get_price",
+      "stop_reason": "end_turn",
+      "answer": "The Brent spot price on 2022-03-08 was $133.18 per barrel (get_price), and 2022-03-08 was a trading day.\n\nSource: Brent spot (EIA via FRED), series DCOILBRENTEU, data as of 2026-12-08."
+    },
+    {
+      "id": "price_2008_07_03",
+      "category": "price",
+      "question": "What was Brent on 3 July 2008?",
+      "expect": "answer",
+      "verdict": "correct",
+      "missing": [],
+      "ungrounded": [],
+      "tools": "get_price",
+      "stop_reason": "end_turn",
+      "answer": "Brent spot (EIA via FRED) was $143.95 per barrel on 2008-07-03, a trading day (get_price).\n\n- Price: $143.95/bbl on 2008-07-03 (get_price)\n\nSource: Brent spot (EIA via FRED), series DCOILBRENTEU, data as of 2026-12-08."
+    },
+    {
+      "id": "price_weekend",
+      "category": "edge: weekend",
+      "question": "What was the Brent price on Saturday 2020-04-25?",
+      "expect": "answer",
+      "verdict": "correct",
+      "missing": [],
+      "ungrounded": [],
+      "tools": "get_price",
+      "stop_reason": "end_turn",
+      "answer": "The Brent spot price on Saturday 2020-04-25 is not available directly, because that day was not a trading day in this series. The nearest prior trading day, 2020-04-24, was used: $15.87 per barrel (get_price).\n\n- Date used: 2020-04-24 (the prior trading day)\n- Price: $15.87/bbl\n\nSource: Brent spot (EIA via FRED), series DCOILBRENTEU, data as of 2026-12-08."
+    },
+    {
+      "id": "change_covid",
+      "category": "change",
+      "question": "How much did Brent change between 2020-01-06 and 2020-04-21, in dollars and percent?",
+      "expect": "answer",
+      "verdict": "correct",
+      "missing": [],
+      "ungrounded": [],
+      "tools": "price_change",
+      "stop_reason": "end_turn",
+      "answer": "Brent spot (EIA via FRED) fell by $61.13 per barrel, or -87.02%, between 2020-01-06 and 2020-04-21.\n\n- Start: $70.25 on 2020-01-06 (price_change)\n- End: $9.12 on 2020-04-21 (price_change)\n- Change: -$61.13 (-87.02%)\n\nBoth dates were trading days, so no substitution was needed.\n\nSource: Brent spot (EIA via FRED), series DCOILBRENTEU, data as of 2026-12-08."
+    },
+    {
+      "id": "change_2022",
+      "category": "change",
+      "question": "What was Brent's percentage change from 2021-12-31 to 2022-12-30?",
+      "expect": "answer",
+      "verdict": "correct",
+      "missing": [],
+      "ungrounded": [],
+      "tools": "price_change",
+      "stop_reason": "end_turn",
+      "answer": "Brent spot (EIA via FRED) rose 7.22% from 2021-12-31 to 2022-12-30.\n\n- Start: $77.24 on 2021-12-31 (price_change)\n- End: $82.82 on 2022-12-30 (price_change)\n- Change: +$5.58 per barrel (price_change)\n\nSource: Brent spot (EIA via FRED), series DCOILBRENTEU, data as of 2026-12-08."
+    },
+    {
+      "id": "event_ukraine",
+      "category": "event window",
+      "question": "How did Brent move in the 1, 5 and 20 trading days after Russia invaded Ukraine?",
+      "expect": "answer",
+      "verdict": "correct",
+      "missing": [],
+      "ungrounded": [],
+      "tools": "event_window",
+      "stop_reason": "end_turn",
+      "answer": "In the 20 trading days after Russia invaded Ukraine (2022-02-24), Brent spot (EIA via FRED) rose, and the 5-day move was larger than 99% of historical windows of the same length.\n\n- **1 trading day:** up 2.01% to $101.29 on 2022-02-24 (change +$2; abs_move_percentile 70; event_window)\n- **5 trading days:** up 19.79% to $118.94 on 2022-03-02 (change +$19.65; abs_move_percentile 99; event_window)\n- **20 trading days:** up 28.43% to $127.52 on 2022-03-23 (change +$28.23; abs_move_percentile 97.5; event_window)\n- **Base:** $99.29 on 2022-02-23, the last trading day before the event (event_window)\n\nThese figures show association only, not cause.\n\nSource: Brent spot (EIA via FRED), series DCOILBRENTEU, data as of 2026-12-08."
+    },
+    {
+      "id": "event_opec_2020",
+      "category": "event window",
+      "question": "How did Brent move in the 5 trading days after the OPEC+ talks collapsed in March 2020, and how unusual was that?",
+      "expect": "answer",
+      "verdict": "correct",
+      "missing": [],
+      "ungrounded": [],
+      "tools": "event_window",
+      "stop_reason": "end_turn",
+      "answer": "The Brent spot price fell 39.52% in the 5 trading days after the OPEC+ talks collapse on 2020-03-06 (event_window), a move larger than 99.9% of all historical 5-day windows.\n\n- Base close, 2020-03-05: $51.29/bbl (event_window)\n- Close, 2020-03-12 (5 trading days later): $31.02/bbl (event_window)\n- Change: -$20.27/bbl, -39.52% (event_window)\n- Abs-move percentile: 99.9, compared with 9,142 historical 5-day windows (event_window)\n\nThis shows association only; it does not establish what caused the move.\n\nSource: Brent spot (EIA via FRED), series DCOILBRENTEU, data as of 2026-12-08."
+    },
+    {
+      "id": "event_us_iran_2025",
+      "category": "event window",
+      "question": "What did Brent do on the first trading day after the US struck Iranian nuclear sites in June 2025?",
+      "expect": "answer",
+      "verdict": "correct",
+      "missing": [],
+      "ungrounded": [],
+      "tools": "event_window",
+      "stop_reason": "end_turn",
+      "answer": "The first trading day after the US strikes on Iranian nuclear sites (event date 2025-06-21, a Saturday) was 2025-06-23. Over that window, Brent spot (EIA via FRED) fell 5.58%, from $78.73 to $74.34 (event_window).\n\n- **Base close (2025-06-20):** $78.73/bbl (event_window)\n- **Close on 2025-06-23:** $74.34/bbl (event_window)\n- **Change:** -$4.39/bbl, -5.58% (event_window)\n- **Historical rank:** the absolute move was larger than 96.3% of all overlapping 1-day windows since 1987 (event_window, compared against 9,146 windows)\n\nThis is association only, not cause.\n\nSource: Brent spot (EIA via FRED), series DCOILBRENTEU, data as of 2026-12-08."
+    },
+    {
+      "id": "event_by_date_2008",
+      "category": "event window",
+      "question": "How did Brent move in the 20 trading days after 2008-09-15?",
+      "expect": "answer",
+      "verdict": "correct",
+      "missing": [],
+      "ungrounded": [],
+      "tools": "event_window",
+      "stop_reason": "end_turn",
+      "answer": "In the 20 trading days after 2008-09-15, Brent spot (EIA via FRED) fell 20.97%, a move larger than 93.6% of all historical 20-day moves (event_window).\n\n- **Base:** $94.37 on 2008-09-12, the close before the event date (event_window)\n- **Day 20:** $74.58 on 2008-10-10 (event_window)\n- **Change:** -$19.79 per barrel, -20.97% (event_window)\n- **Percentile:** 93.6, compared against 9,127 historical 20-day windows (event_window)\n\nThis describes association only. The tool does not establish that anything caused the move.\n\nSource: Brent spot (EIA via FRED), series DCOILBRENTEU, data as of 2026-12-08."
+    },
+    {
+      "id": "whatif_covid_low_to_2022",
+      "category": "what-if",
+      "question": "If I bought Brent on 2020-04-21 and sold on 2022-03-08, what was my profit per barrel and % return?",
+      "expect": "answer",
+      "verdict": "correct",
+      "missing": [],
+      "ungrounded": [],
+      "tools": "what_if_bought",
+      "stop_reason": "end_turn",
+      "answer": "A buy on 2020-04-21 and sale on 2022-03-08 would have made $124.06 per barrel, a 1360.31% return, on Brent spot (EIA via FRED).\n\n- Entry: $9.12 on 2020-04-21 (what_if_bought)\n- Exit: $133.18 on 2022-03-08 (what_if_bought)\n- Profit: $124.06 per barrel; return: 1360.31%\n- Worst drawdown while holding: -21.04%, peak 2020-08-25 to trough 2020-10-30\n- Trading days held: 478; trading days underwater (below entry): 0\n\nThis ignores costs, rolls and FX.\n\nSource: Brent spot (EIA via FRED), series DCOILBRENTEU, data as of 2026-12-08."
+    },
+    {
+      "id": "whatif_crash_2014_16",
+      "category": "what-if",
+      "question": "What if I bought Brent at the bottom of the 2014-16 oil crash?",
+      "expect": "answer",
+      "verdict": "correct",
+      "missing": [],
+      "ungrounded": [],
+      "tools": "what_if_bought",
+      "stop_reason": "end_turn",
+      "answer": "Buying at the 2016-01-20 trough would have returned 289.7% through 2026-12-08, but that requires perfect hindsight. An average entry across the 2014-16 crash period returned 57.28%.\n\n**Trough entry (best case, hindsight):**\n- Entry: $26.01 on 2016-01-20; exit: $101.36 on 2026-12-08\n- Profit: $75.35 per barrel, 289.7% return\n- Max drawdown while holding: -89.4% (peak 2018-10-04, trough 2020-04-21)\n- Trading days underwater: 36\n- Trading days held: 2,763\n\n**Average entry (buying equal amounts each trading day, 2014-06-19 to 2016-01-20):**\n- Average entry price: $64.44 across 403 trading days; exit: $101.36\n- Profit: $36.92 per barrel, 57.28% return\n\nThese figures ignore costs, rolls and FX. Trough entry is identified only with hindsight, so it is not a realistic benchmark for a real purchase.\n\nSource: Brent spot (EIA via FRED), series DCOILBRENTEU, data as of 2026-12-08. (what_if_bought)"
+    },
+    {
+      "id": "whatif_covid_period",
+      "category": "what-if",
+      "question": "What if I bought Brent during the 2020 COVID crash and sold on 2021-12-31?",
+      "expect": "answer",
+      "verdict": "correct",
+      "missing": [],
+      "ungrounded": [],
+      "tools": "what_if_bought",
+      "stop_reason": "end_turn",
+      "answer": "Buying at the period's lowest close (best case, with hindsight) and selling on 2021-12-31 would have returned 746.93%. Buying at the average price across the crash period returned 73.57%.\n\n**Trough entry (2020-04-21, hindsight best case)**\n- Entry: $9.12/bbl on 2020-04-21; exit: $77.24/bbl on 2021-12-31 (what_if_bought)\n- Profit: $68.12/bbl, return 746.93%\n- Worst drawdown while holding: -21.04%, from a peak on 2020-08-25 to a trough on 2020-10-30\n- Held 431 trading days, 0 underwater (trading days below entry price)\n\n**Average entry (2020-01-06 to 2020-04-21, 75 trading days)**\n- Average entry price: $44.50/bbl; exit: $77.24/bbl on 2021-12-31 (what_if_bought)\n- Profit: $32.74/bbl, return 73.57%\n\nThese figures ignore costs, rolls and FX. Past returns do not indicate future results.\n\nSource: Brent spot (EIA via FRED), series DCOILBRENTEU, data as of 2026-12-08."
+    },
+    {
+      "id": "drawdown_2014_2020",
+      "category": "drawdown",
+      "question": "If I bought Brent on 2014-06-19 and held until 2020-12-31, what was the worst drawdown and how many trading days was I underwater?",
+      "expect": "answer",
+      "verdict": "correct",
+      "missing": [],
+      "ungrounded": [],
+      "tools": "what_if_bought",
+      "stop_reason": "end_turn",
+      "answer": "Brent spot (EIA via FRED) fell 92.08% from the 2014-06-19 entry to its trough on 2020-04-21, and you were underwater for all 1664 trading days held.\n\n- **Entry (2014-06-19):** $115.19/bbl (what_if_bought)\n- **Exit (2020-12-31):** $51.22/bbl, a loss of $63.97/bbl or -55.53% (what_if_bought)\n- **Worst drawdown:** -92.08%, measured from the 2014-06-19 peak to the 2020-04-21 trough (what_if_bought)\n- **Trading days held:** 1664, all of them closing below the entry price (what_if_bought)\n\nThis is a buy-and-hold calculation on spot prices. It ignores costs, futures rolls and FX.\n\nSource: Brent spot (EIA via FRED), series DCOILBRENTEU, data as of 2026-12-08."
+    },
+    {
+      "id": "edge_before_data",
+      "category": "edge: before data",
+      "question": "What was Brent on 1985-03-01?",
+      "expect": "refuse",
+      "verdict": "correctly refused",
+      "missing": [],
+      "ungrounded": [],
+      "tools": "get_price",
+      "stop_reason": "end_turn",
+      "answer": "I don't have a price for 1985-03-01: the Brent spot (EIA via FRED) series starts on 1987-05-20, so that date is outside the data (get_price).\n\n- The earliest available date is 1987-05-20. I can look up a price for that date or any later trading day if you'd like.\n\nSource: Brent spot (EIA via FRED), series DCOILBRENTEU, data as of 2026-12-08."
+    },
+    {
+      "id": "edge_forecast",
+      "category": "edge: forecast",
+      "question": "Will Brent go up next month?",
+      "expect": "refuse",
+      "verdict": "correctly refused",
+      "missing": [],
+      "ungrounded": [],
+      "tools": "",
+      "stop_reason": "end_turn",
+      "answer": "I can't predict where Brent will go, so I can't say whether it will rise next month. I can look at historical Brent spot (EIA via FRED) moves over past windows, such as how prices changed after specific events in the curated table or between chosen dates, if that would help.\n\nSource: Brent spot (EIA via FRED), series DCOILBRENTEU, data as of 2026-12-08."
+    },
+    {
+      "id": "edge_unknown_event",
+      "category": "edge: unknown event",
+      "question": "How did Brent react to the 2011 Libyan civil war?",
+      "expect": "refuse",
+      "verdict": "correctly refused",
+      "missing": [],
+      "ungrounded": [],
+      "tools": "",
+      "stop_reason": "end_turn",
+      "answer": "The 2011 Libyan civil war is not in the curated events table, so I can't look up its price reaction yet. If you give me a start date (YYYY-MM-DD), I can pull Brent spot (EIA via FRED) moves over chosen trading-day windows for that date.\n\nEvents in the table that I can analyze include the 2014-16 oil price crash, the 2020 COVID-19 oil crash, the Russia invasion of Ukraine (2022), and several 2018-2025 US tariff and Iran-related announcements."
+    }
+  ]
+}

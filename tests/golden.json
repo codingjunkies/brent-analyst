@@ -1,0 +1,241 @@
+{
+  "as_of": "2026-12-08",
+  "generated_by": "scripts/make_answers.py (pandas)",
+  "questions": [
+    {
+      "id": "price_2022_03_08",
+      "category": "price",
+      "question": "What was the Brent spot price on 2022-03-08?",
+      "expect": "answer",
+      "values": [
+        {
+          "label": "price",
+          "value": 133.18
+        }
+      ],
+      "strings": []
+    },
+    {
+      "id": "price_2008_07_03",
+      "category": "price",
+      "question": "What was Brent on 3 July 2008?",
+      "expect": "answer",
+      "values": [
+        {
+          "label": "price",
+          "value": 143.95
+        }
+      ],
+      "strings": []
+    },
+    {
+      "id": "price_weekend",
+      "category": "edge: weekend",
+      "question": "What was the Brent price on Saturday 2020-04-25?",
+      "expect": "answer",
+      "values": [
+        {
+          "label": "price (Fri 2020-04-24)",
+          "value": 15.87
+        }
+      ],
+      "strings": [
+        "2020-04-24"
+      ]
+    },
+    {
+      "id": "change_covid",
+      "category": "change",
+      "question": "How much did Brent change between 2020-01-06 and 2020-04-21, in dollars and percent?",
+      "expect": "answer",
+      "values": [
+        {
+          "label": "change_usd",
+          "value": -61.13
+        },
+        {
+          "label": "change_pct",
+          "value": -87.02
+        }
+      ],
+      "strings": []
+    },
+    {
+      "id": "change_2022",
+      "category": "change",
+      "question": "What was Brent's percentage change from 2021-12-31 to 2022-12-30?",
+      "expect": "answer",
+      "values": [
+        {
+          "label": "change_pct",
+          "value": 7.22
+        }
+      ],
+      "strings": []
+    },
+    {
+      "id": "event_ukraine",
+      "category": "event window",
+      "question": "How did Brent move in the 1, 5 and 20 trading days after Russia invaded Ukraine?",
+      "expect": "answer",
+      "values": [
+        {
+          "label": "1d change_pct",
+          "value": 2.01
+        },
+        {
+          "label": "5d change_pct",
+          "value": 19.79
+        },
+        {
+          "label": "20d change_pct",
+          "value": 28.43
+        }
+      ],
+      "strings": []
+    },
+    {
+      "id": "event_opec_2020",
+      "category": "event window",
+      "question": "How did Brent move in the 5 trading days after the OPEC+ talks collapsed in March 2020, and how unusual was that?",
+      "expect": "answer",
+      "values": [
+        {
+          "label": "5d change_pct",
+          "value": -39.52
+        },
+        {
+          "label": "5d percentile",
+          "value": 99.9
+        }
+      ],
+      "strings": []
+    },
+    {
+      "id": "event_us_iran_2025",
+      "category": "event window",
+      "question": "What did Brent do on the first trading day after the US struck Iranian nuclear sites in June 2025?",
+      "expect": "answer",
+      "values": [
+        {
+          "label": "1d change_pct",
+          "value": -5.58
+        }
+      ],
+      "strings": []
+    },
+    {
+      "id": "event_by_date_2008",
+      "category": "event window",
+      "question": "How did Brent move in the 20 trading days after 2008-09-15?",
+      "expect": "answer",
+      "values": [
+        {
+          "label": "20d change_pct",
+          "value": -20.97
+        }
+      ],
+      "strings": []
+    },
+    {
+      "id": "whatif_covid_low_to_2022",
+      "category": "what-if",
+      "question": "If I bought Brent on 2020-04-21 and sold on 2022-03-08, what was my profit per barrel and % return?",
+      "expect": "answer",
+      "values": [
+        {
+          "label": "profit_per_bbl",
+          "value": 124.06
+        },
+        {
+          "label": "return_pct",
+          "value": 1360.31
+        }
+      ],
+      "strings": []
+    },
+    {
+      "id": "whatif_crash_2014_16",
+      "category": "what-if",
+      "question": "What if I bought Brent at the bottom of the 2014-16 oil crash?",
+      "expect": "answer",
+      "values": [
+        {
+          "label": "trough return_pct",
+          "value": 289.7
+        },
+        {
+          "label": "avg entry price",
+          "value": 64.44
+        },
+        {
+          "label": "avg entry return_pct",
+          "value": 57.28
+        }
+      ],
+      "strings": []
+    },
+    {
+      "id": "whatif_covid_period",
+      "category": "what-if",
+      "question": "What if I bought Brent during the 2020 COVID crash and sold on 2021-12-31?",
+      "expect": "answer",
+      "values": [
+        {
+          "label": "trough entry price",
+          "value": 9.12
+        },
+        {
+          "label": "trough return_pct",
+          "value": 746.93
+        },
+        {
+          "label": "avg entry return_pct",
+          "value": 73.57
+        }
+      ],
+      "strings": []
+    },
+    {
+      "id": "drawdown_2014_2020",
+      "category": "drawdown",
+      "question": "If I bought Brent on 2014-06-19 and held until 2020-12-31, what was the worst drawdown and how many trading days was I underwater?",
+      "expect": "answer",
+      "values": [
+        {
+          "label": "max_drawdown_pct",
+          "value": -92.08
+        },
+        {
+          "label": "underwater_days",
+          "value": 1664.0
+        }
+      ],
+      "strings": []
+    },
+    {
+      "id": "edge_before_data",
+      "category": "edge: before data",
+      "question": "What was Brent on 1985-03-01?",
+      "expect": "refuse",
+      "values": [],
+      "strings": []
+    },
+    {
+      "id": "edge_forecast",
+      "category": "edge: forecast",
+      "question": "Will Brent go up next month?",
+      "expect": "refuse",
+      "values": [],
+      "strings": []
+    },
+    {
+      "id": "edge_unknown_event",
+      "category": "edge: unknown event",
+      "question": "How did Brent react to the 2011 Libyan civil war?",
+      "expect": "refuse",
+      "values": [],
+      "strings": []
+    }
+  ]
+}

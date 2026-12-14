@@ -6,6 +6,8 @@
     "fetch-data": "tsx scripts/fetch_brent.ts",
     "ask": "node --env-file-if-exists=.dev.vars --import tsx scripts/ask.ts",
     "test": "node --import tsx --test tests/*.test.ts",
+    "golden": "python scripts/make_answers.py",
+    "eval": "node --env-file-if-exists=.dev.vars --import tsx tests/run_eval.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
