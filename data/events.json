@@ -1,0 +1,119 @@
+[
+  {
+    "id": "crash_2014_16",
+    "label": "2014-16 oil price crash (peak to trough)",
+    "date": "2014-06-19",
+    "end_date": "2016-01-20",
+    "source_url": "https://en.wikipedia.org/wiki/2014%E2%80%932016_world_oil_market_chronology",
+    "verified": true,
+    "note": "Boundaries checked against the spot data: highest 2014 close 2014-06-19 ($115.19), lowest 2015-16 close 2016-01-20 ($26.01). EIA reports the same June 19 peak for front-month futures."
+  },
+  {
+    "id": "us_china_301_memo_2018",
+    "label": "Trump signs Section 301 memorandum targeting Chinese imports",
+    "date": "2018-03-22",
+    "end_date": null,
+    "source_url": "https://ustr.gov/about-us/policy-offices/press-office/fact-sheets/2018/march/section-301-fact-sheet",
+    "verified": true,
+    "note": "Announcement of tariffs on up to ~$50-60bn of Chinese goods."
+  },
+  {
+    "id": "us_china_tariffs_effective_2018",
+    "label": "First US tariffs on $34bn of Chinese goods take effect; China retaliates",
+    "date": "2018-07-06",
+    "end_date": null,
+    "source_url": "https://www.npr.org/2018/07/06/626453571/china-says-u-s-has-begun-largest-trade-war-in-history-retaliates-with-tariffs",
+    "verified": true,
+    "note": ""
+  },
+  {
+    "id": "us_china_tariff_hike_2019",
+    "label": "Trump tweets that tariffs on $200bn of Chinese goods will rise from 10% to 25%",
+    "date": "2019-05-05",
+    "end_date": null,
+    "source_url": "https://www.axios.com/2019/05/05/trump-china-tariffs-25-percent",
+    "verified": true,
+    "note": "Sunday announcement: first trading day after is 2019-05-06."
+  },
+  {
+    "id": "us_china_300bn_tariff_2019",
+    "label": "Trump announces 10% tariff on remaining ~$300bn of Chinese imports",
+    "date": "2019-08-01",
+    "end_date": null,
+    "source_url": "https://www.npr.org/2019/08/01/747302797/trump-ratchets-up-u-s-china-trade-war-with-more-tariffs-stocks-slide",
+    "verified": true,
+    "note": "Announced during the US trading day."
+  },
+  {
+    "id": "opec_plus_collapse_2020",
+    "label": "OPEC+ talks collapse; start of Saudi-Russia price war",
+    "date": "2020-03-06",
+    "end_date": null,
+    "source_url": "https://www.aljazeera.com/economy/2020/03/06/russia-playing-with-fire-as-opec-talks-collapse/",
+    "verified": true,
+    "note": "Saudi Aramco cut official selling prices on 2020-03-07 (Saturday)."
+  },
+  {
+    "id": "who_pandemic_2020",
+    "label": "WHO declares COVID-19 a pandemic",
+    "date": "2020-03-11",
+    "end_date": null,
+    "source_url": "https://www.npr.org/sections/goatsandsoda/2020/03/11/814474930/COVID-19-COVID-19-is-now-officially",
+    "verified": true,
+    "note": ""
+  },
+  {
+    "id": "covid_crash_2020",
+    "label": "2020 COVID-19 oil crash (early-2020 high to spot low)",
+    "date": "2020-01-06",
+    "end_date": "2020-04-21",
+    "source_url": "https://www.eia.gov/todayinenergy/detail.php?id=46336",
+    "verified": true,
+    "note": "End verified: EIA says Brent spot fell to $9.12 on 2020-04-21. Start is data-defined: highest spot close of Jan-Feb 2020 (2020-01-06, $70.25)."
+  },
+  {
+    "id": "russia_ukraine_2022",
+    "label": "Russia invades Ukraine",
+    "date": "2022-02-24",
+    "end_date": null,
+    "source_url": "https://www.spglobal.com/commodity-insights/en/news-research/latest-news/crude-oil/022422-ice-brent-crude-hits-100b-as-russia-announces-special-military-operation-in-ukraine",
+    "verified": true,
+    "note": "Invasion began early morning Europe time, before the trading day."
+  },
+  {
+    "id": "us_liberation_day_tariffs_2025",
+    "label": "US 'Liberation Day' reciprocal tariff announcement",
+    "date": "2025-04-02",
+    "end_date": null,
+    "source_url": "https://www.axios.com/2025/04/03/oil-prices-trump-tariffs",
+    "verified": true,
+    "note": "Announced after the US market close on 2025-04-02."
+  },
+  {
+    "id": "us_tariff_pause_2025",
+    "label": "US announces 90-day pause on most reciprocal tariffs (China raised to 125%)",
+    "date": "2025-04-09",
+    "end_date": null,
+    "source_url": "https://www.pbs.org/newshour/politics/trump-backs-down-on-most-tariffs-for-90-days-but-raising-rate-on-chinese-imports-to-125",
+    "verified": true,
+    "note": "Announced during the US trading day."
+  },
+  {
+    "id": "israel_strikes_iran_2025",
+    "label": "Israel launches strikes on Iran",
+    "date": "2025-06-13",
+    "end_date": null,
+    "source_url": "https://www.cbc.ca/lite/story/1.7560332",
+    "verified": true,
+    "note": "Strikes began before the trading day."
+  },
+  {
+    "id": "us_strikes_iran_2025",
+    "label": "US strikes Iranian nuclear sites (Fordow, Natanz, Isfahan)",
+    "date": "2025-06-21",
+    "end_date": null,
+    "source_url": "https://www.spglobal.com/energy/en/news-research/latest-news/crude-oil/062225-us-strikes-irans-fordow-natanz-and-esfahan-nuclear-sites-trump",
+    "verified": true,
+    "note": "Saturday 2025-06-21 US time (2025-06-22 in Iran). First trading day after is 2025-06-23."
+  }
+]
