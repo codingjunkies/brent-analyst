@@ -17,6 +17,24 @@ interface Env {
 }
 interface Ctx { request: Request; env: Env }
 
+// The trading days the tools actually used, so the chart can highlight the period being discussed.
+const FOCUS_KEYS = new Set(["price_date", "base_date", "end_date", "entry_date", "exit_date", "period_start", "period_end"]);
+function collectDates(o: unknown, out: string[]) {
+  if (Array.isArray(o)) { for (const x of o) collectDates(x, out); return; }
+  if (!o || typeof o !== "object") return;
+  for (const [k, v] of Object.entries(o)) {
+    if (FOCUS_KEYS.has(k) && typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) out.push(v);
+    else collectDates(v, out);
+  }
+}
+function focusOf(results: unknown[]): { start: string; end: string } | null {
+  const dates: string[] = [];
+  collectDates(results, dates);
+  if (!dates.length) return null;
+  dates.sort();
+  return { start: dates[0], end: dates[dates.length - 1] };
+}
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
@@ -51,6 +69,7 @@ export async function onRequestPost({ request, env }: Ctx) {
     return json({
       answer: r.answer,
       tool_calls: r.tool_calls.map(({ name, input }) => ({ name, input })),
+      focus: focusOf(r.tool_calls.map((c) => c.result)),
       model: r.model,
       as_of: brent.as_of,
       requests_left_today: Math.max(0, cap - used - 1),
