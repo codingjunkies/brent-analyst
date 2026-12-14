@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "fetch-data": "tsx scripts/fetch_brent.ts",
+    "ask": "node --env-file-if-exists=.dev.vars --import tsx scripts/ask.ts",
     "test": "node --import tsx --test tests/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
