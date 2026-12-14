@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brent Crude Analyst</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1b1f24; --muted:#5f6b7a; --line:#dde2e8; --accent:#0b5cad; --err:#b42318; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.4rem; margin: 8px 0 2px; }
+  .sub { color: var(--muted); font-size: .9rem; margin: 0 0 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+  label { font-size: .85rem; color: var(--muted); display:block; margin-bottom:4px; }
+  input, textarea, button { font: inherit; }
+  input[type=password], textarea { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background:#fff; }
+  textarea { resize: vertical; min-height: 64px; }
+  .row { display:flex; gap:8px; margin-top:8px; }
+  .row textarea { flex:1; }
+  button { border: 0; border-radius: 8px; padding: 10px 14px; background: var(--accent); color:#fff; cursor:pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  .examples { display:flex; flex-wrap:wrap; gap:6px; }
+  .examples button { background:#e8f0fa; color: var(--accent); font-size:.85rem; padding:6px 10px; text-align:left; }
+  .msg { padding: 10px 12px; border-radius: 10px; margin: 8px 0; }
+  .q { background:#e8f0fa; margin-left: 15%; }
+  .a { background: var(--card); border:1px solid var(--line); margin-right: 5%; }
+  .a.error { border-color: var(--err); color: var(--err); }
+  .a ul { padding-left: 20px; margin: 6px 0; }
+  .a p { margin: 6px 0; }
+  details { font-size:.8rem; color: var(--muted); margin-top:6px; }
+  details code { word-break: break-all; }
+  footer { color: var(--muted); font-size: .8rem; margin: 16px 0 24px; }
+  @media (min-width: 640px) { h1 { font-size: 1.7rem; } main { padding: 24px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Brent Crude Analyst</h1>
+  <p class="sub" id="dataLabel">Brent spot (EIA via FRED)</p>
+
+  <div class="card">
+    <label for="code">Access code</label>
+    <input id="code" type="password" autocomplete="off" placeholder="Enter the access code">
+  </div>
+
+  <div class="card">
+    <label>Try an example</label>
+    <div class="examples" id="examples"></div>
+  </div>
+
+  <div id="chat"></div>
+
+  <div class="card">
+    <label for="q">Your question</label>
+    <div class="row">
+      <textarea id="q" maxlength="500" placeholder="e.g. How did Brent move after Russia invaded Ukraine?"></textarea>
+    </div>
+    <div class="row"><button id="send">Ask</button></div>
+  </div>
+
+  <footer>
+    Historical Brent <strong>spot</strong> prices (EIA via FRED, series DCOILBRENTEU), not ICE Brent futures.
+    Moves around events show association, not cause. Only events in a curated table are known.
+    Every figure is computed by code, not by the AI. No forecasts, no investment advice.
+  </footer>
+</main>
+
+<script>
+const EXAMPLES = [
+  "How did Brent move after the April 2025 US tariff announcement?",
+  "What if I bought Brent at the bottom of the 2014-16 oil crash?",
+  "How did Brent move in the 1, 5 and 20 trading days after Russia invaded Ukraine?",
+  "What was the Brent price on Saturday 2020-04-25?",
+  "Will Brent go up next month?",
+];
+const $ = (id) => document.getElementById(id);
+const chat = $("chat"), q = $("q"), send = $("send"), code = $("code");
+code.value = localStorage.getItem("accessCode") || "";
+code.addEventListener("change", () => localStorage.setItem("accessCode", code.value.trim()));
+
+for (const text of EXAMPLES) {
+  const b = document.createElement("button");
+  b.textContent = text;
+  b.onclick = () => { q.value = text; ask(); };
+  $("examples").appendChild(b);
+}
+
+fetch("/api/chat").then(r => r.json()).then(m => {
+  $("dataLabel").textContent = `${m.label} · daily, ${m.first_date} to ${m.as_of} · data as of ${m.as_of}`;
+}).catch(() => {});
+
+const esc = (s) => s.replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+
+// Tiny, safe markdown: escape first, then **bold** and "- " bullet lists.
+function render(md) {
+  const out = []; let list = false;
+  for (const raw of esc(md).split("\n")) {
+    const line = raw.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    if (/^\s*[-*] /.test(line)) { if (!list) { out.push("<ul>"); list = true; } out.push("<li>" + line.replace(/^\s*[-*] /, "") + "</li>"); continue; }
+    if (list) { out.push("</ul>"); list = false; }
+    if (line.trim()) out.push("<p>" + line + "</p>");
+  }
+  if (list) out.push("</ul>");
+  return out.join("");
+}
+
+function add(cls, html) {
+  const d = document.createElement("div");
+  d.className = "msg " + cls; d.innerHTML = html;
+  chat.appendChild(d); d.scrollIntoView({ behavior: "smooth", block: "end" });
+  return d;
+}
+
+async function ask() {
+  const question = q.value.trim();
+  if (!question) return;
+  localStorage.setItem("accessCode", code.value.trim());
+  add("q", esc(question));
+  q.value = ""; send.disabled = true;
+  const pending = add("a", "<p>Working it out with the data tools…</p>");
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-access-code": code.value.trim() },
+      body: JSON.stringify({ question }),
+    });
+    const data = await res.json().catch(() => ({ error: "Unexpected server response." }));
+    if (!res.ok) { pending.classList.add("error"); pending.innerHTML = "<p>" + esc(data.error || "Request failed.") + "</p>"; return; }
+    const calls = data.tool_calls.map(c => `<li><code>${esc(c.name)}(${esc(JSON.stringify(c.input))})</code></li>`).join("");
+    pending.innerHTML = render(data.answer) +
+      `<details><summary>How this was computed (${data.tool_calls.length} tool call${data.tool_calls.length === 1 ? "" : "s"}, ${esc(data.model)})</summary>` +
+      `<ul>${calls || "<li>No tools needed.</li>"}</ul><p>${data.requests_left_today} questions left today.</p></details>`;
+  } catch {
+    pending.classList.add("error"); pending.innerHTML = "<p>Network error. Please try again.</p>";
+  } finally { send.disabled = false; }
+}
+send.onclick = ask;
+q.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(); } });
+</script>
+</body>
+</html>
