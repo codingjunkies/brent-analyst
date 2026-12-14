@@ -3,172 +3,297 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>Brent Crude Analyst</title>
-<meta name="description" content="Ask plain-English questions about historical Brent spot prices. Every figure is computed by code from EIA data via FRED.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B1220">
+<title>Brent Crude Analyst · Historical Brent spot analytics</title>
+<meta name="description" content="Ask plain-English questions about historical Brent crude spot prices. Every figure is computed by tested code from EIA data via FRED, cited, and checked against independent answers.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23F5A623'/%3E%3Ctext x='16' y='22.5' font-family='Arial,Helvetica,sans-serif' font-size='19' font-weight='700' text-anchor='middle' fill='%230B1220'%3EB%3C/text%3E%3C/svg%3E">
 <style>
   :root {
-    --bg: #f4f5f7; --surface: #ffffff; --ink: #191919; --ink-2: #666666; --line: #e4e6ea; --grid: #e7e7e7;
-    --series: #257de0; --series-muted: #b9bec6; --band: rgba(37,125,224,.10); --accent: #191919; --accent-ink: #ffffff;
-    --chip: #eef1f5; --err: #b42318; --err-bg: #fdf0ef; --ok: #2f7d4f;
-    --radius: 12px; --shadow: 0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #111111; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --line: #2b2b2b; --grid: #303030;
-      --series: #338ced; --series-muted: #4a4a4a; --band: rgba(51,140,237,.16); --accent: #efefef; --accent-ink: #111111;
-      --chip: #242424; --err: #ff8a80; --err-bg: #2a1716; --ok: #5cc28a; --shadow: none;
-    }
+    /* surfaces */
+    --page: #0B1220; --surface: #111A2E; --raised: #1A2540; --line: rgba(255,255,255,.08); --line-strong: rgba(255,255,255,.14);
+    /* text */
+    --ink: #E6EAF2; --ink-2: #8A94A8;
+    /* accent (UI) and chart */
+    --accent: #F5A623; --accent-ink: #0B1220; --accent-tint: rgba(245,166,35,.12); --focus: rgba(245,166,35,.45);
+    --series: #D48A1A; --series-muted: #3B4766; --band: rgba(255,255,255,.045); --band-edge: rgba(245,166,35,.55); --grid: rgba(255,255,255,.06);
+    /* semantic (data only) */
+    --pos: #3FB950; --neg: #F85149; --err-bg: rgba(248,81,73,.10);
+    --radius: 12px; --radius-sm: 8px; --ease: 160ms ease;
+    --mono: "JetBrains Mono", ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; }
-  body { font: 15px/1.55 "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 15.5px/1.6 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
   button, input, textarea { font: inherit; color: inherit; }
-  .num, .log, .source { font-variant-numeric: tabular-nums; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
   .muted { color: var(--ink-2); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
 
-  /* Header */
-  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
-  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .logo { flex: none; width: 34px; height: 34px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 700; letter-spacing: -.02em; }
-  .brand h1 { font-size: 16px; line-height: 1.2; margin: 0; letter-spacing: -.01em; }
-  .brand p { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-2); }
-  .asof { flex: none; display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; white-space: nowrap; }
-  .asof .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
-
-  /* Layout: chart first on phones, chat | chart side by side on desktop */
-  .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px; max-width: 1320px; margin: 0 auto; }
-  /* Phones: chart, then chat, then "How it works". Desktop: chat | (chart + how it works). */
-  .side { display: contents; }
-  .chartPanel { order: 1; } .chatPanel { order: 2; } .about { order: 3; }
-  @media (max-width: 640px) {
-    .top { flex-wrap: wrap; padding: 12px 16px; }
-    .brand p { display: none; }
-    .layout { padding: 12px; gap: 12px; }
+  /* ---------- top bar ---------- */
+  .nav { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid transparent; transition: background var(--ease), border-color var(--ease); }
+  .nav.scrolled { background: rgba(11,18,32,.78); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom-color: var(--line); }
+  .nav .wrap { display: flex; align-items: center; gap: 16px; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; }
+  .logo { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 800; font-size: 16px; }
+  .links { display: flex; gap: 4px; margin-left: 12px; }
+  .links a { text-decoration: none; color: var(--ink-2); font-size: 14px; padding: 6px 10px; border-radius: var(--radius-sm); transition: color var(--ease), background var(--ease); }
+  .links a:hover { color: var(--ink); background: var(--raised); }
+  .links a.active { color: var(--accent); background: var(--accent-tint); }
+  .navRight { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .ticker { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 11px; white-space: nowrap; }
+  .ticker strong { color: var(--ink); font-weight: 600; }
+  .up { color: var(--pos); } .down { color: var(--neg); }
+  .iconBtn { display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-sm); color: var(--ink-2); border: 1px solid var(--line); background: transparent; cursor: pointer; transition: color var(--ease), background var(--ease); }
+  .iconBtn:hover { color: var(--ink); background: var(--raised); }
+  .burger { display: none; }
+  @media (max-width: 767px) {
+    .links { display: none; position: absolute; top: 60px; left: 0; right: 0; flex-direction: column; gap: 2px; margin: 0; padding: 8px 12px 12px; background: rgba(11,18,32,.96); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+    .links.open { display: flex; }
+    .links a { padding: 10px 12px; font-size: 15px; }
+    .burger { display: grid; }
+    .ticker .tAsOf { display: none; }
+    .brand span.word { display: none; }
   }
-  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
-  .chartPanel { padding: 16px 16px 12px; }
-  .chatPanel { display: flex; flex-direction: column; min-height: 520px; }
-  @media (min-width: 1024px) {
-    .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); padding: 20px; gap: 20px; }
-    .chatPanel { order: 1; height: calc(100vh - 150px); min-height: 560px; }
-    .side { display: grid; min-width: 0; align-content: start; order: 2; position: sticky; top: 20px; align-self: start; gap: 20px; }
-  }
-  .about { padding: 16px; }
-  .about h2 { font-size: 14px; margin: 0 0 10px; }
-  .about ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: step; }
-  .about li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; font-size: 13px; color: var(--ink-2); counter-increment: step; }
-  .about li::before { content: counter(step); width: 22px; height: 22px; border-radius: 50%; background: var(--chip); color: var(--ink); font-size: 11.5px; font-weight: 600; display: grid; place-items: center; }
-  .about strong { color: var(--ink); font-weight: 600; }
 
-  /* Chart panel */
-  .panelHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-  .panelHead h2 { font-size: 14px; margin: 0; letter-spacing: -.005em; }
-  .panelHead p { margin: 2px 0 0; font-size: 12.5px; }
-  .ghost { border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 5px 10px; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
-  .ghost:hover { background: var(--chip); }
-  .chartBox { position: relative; height: 260px; }
-  @media (min-width: 1024px) { .chartBox { height: 380px; } }
-  .source { margin: 10px 0 0; font-size: 11.5px; color: var(--ink-2); }
+  /* ---------- sections ---------- */
+  section.block { padding: 48px 0 8px; }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+  h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 10px; }
+  h2.sec { font-size: 22px; letter-spacing: -.01em; margin: 0 0 6px; }
+  .lede { color: var(--ink-2); margin: 0 0 24px; max-width: 640px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 
-  /* Chat */
-  .log { flex: 1; overflow-y: auto; padding: 20px; }
-  .empty h2 { font-size: 18px; margin: 4px 0 6px; letter-spacing: -.01em; }
-  .empty p { margin: 0 0 16px; font-size: 14px; }
-  .examples { display: grid; gap: 8px; }
-  .examples button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 10px 12px; cursor: pointer; font-size: 14px; }
-  .examples button:hover { background: var(--chip); }
-  .examples button span { color: var(--ink-2); }
-  .msg { margin: 0 0 18px; }
-  .msg.user { display: flex; justify-content: flex-end; }
-  .msg.user div { background: var(--chip); border-radius: 12px 12px 4px 12px; padding: 9px 13px; max-width: 85%; }
-  .msg.bot .who { font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 4px; }
-  .msg.bot .body p { margin: 0 0 8px; }
-  .msg.bot .body ul { margin: 0 0 8px; padding-left: 18px; }
-  .msg.bot .body li { margin: 3px 0; }
-  .msg.bot .body p:last-child { font-size: 12.5px; color: var(--ink-2); }
-  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 12px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px; }
-  .meta button { border: 0; background: none; padding: 0; color: var(--series); cursor: pointer; font-size: 12px; }
+  /* ---------- ask / chat ---------- */
+  #ask { padding-top: 40px; }
+  .askCol { max-width: 820px; margin: 0 auto; }
+  .chat { display: flex; flex-direction: column; }
+  .log { min-height: 140px; max-height: min(62vh, 640px); overflow-y: auto; padding: 20px; scrollbar-color: var(--raised) transparent; }
+  .empty p { margin: 0 0 12px; font-size: 13px; color: var(--ink-2); }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; }
+  .examples button { border: 1px solid var(--line-strong); background: var(--raised); border-radius: 999px; padding: 7px 14px; font-size: 13.5px; cursor: pointer; text-align: left; transition: border-color var(--ease), background var(--ease), color var(--ease); }
+  .examples button:hover { border-color: var(--accent); color: var(--accent); }
+  .examples button span { display: none; }
+  .msg { margin: 0 0 18px; max-width: 760px; }
+  .msg.user { display: flex; justify-content: flex-end; max-width: none; }
+  .msg.user div { background: var(--accent-tint); border: 1px solid rgba(245,166,35,.25); border-radius: 14px 14px 4px 14px; padding: 9px 14px; max-width: 80%; }
+  .msg.bot { background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .msg.bot .who { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 6px; }
+  .msg.bot .body p { margin: 0 0 10px; }
+  .msg.bot .body ul { margin: 0 0 10px; padding-left: 18px; }
+  .msg.bot .body li { margin: 4px 0; }
+  .msg.bot .body strong { font-weight: 600; }
+  .stats { display: grid; grid-template-columns: minmax(120px, max-content) 1fr; margin: 4px 0 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+  .stats dt, .stats dd { margin: 0; padding: 7px 12px; border-top: 1px solid var(--line); }
+  .stats dt:first-of-type, .stats dt:first-of-type + dd { border-top: 0; }
+  .stats dt { color: var(--ink-2); font-size: 13.5px; background: rgba(255,255,255,.02); }
+  .stats dd { font-variant-numeric: tabular-nums; }
+  .pos { color: var(--pos); font-weight: 600; } .neg { color: var(--neg); font-weight: 600; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 12.5px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 10px; margin-top: 6px; }
+  .meta .src { width: 100%; }
+  .meta button { border: 0; background: none; padding: 0; color: var(--accent); cursor: pointer; font-size: 12.5px; }
+  .meta button:hover { text-decoration: underline; }
   details.calls { width: 100%; }
   details.calls summary { cursor: pointer; }
-  details.calls code { display: block; font: 12px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; background: var(--chip); border-radius: 6px; padding: 6px 8px; margin-top: 6px; word-break: break-all; color: var(--ink); }
-  .msg.error .body { color: var(--err); background: var(--err-bg); border-radius: 10px; padding: 10px 12px; }
+  details.calls summary:hover { color: var(--ink); }
+  details.calls code { display: block; font: 12px/1.5 var(--mono); background: var(--page); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; margin-top: 6px; word-break: break-all; color: var(--ink); }
+  .msg.error { background: var(--err-bg); border-color: rgba(248,81,73,.35); }
+  .msg.error .body { color: #FFB4AE; }
   .typing span { display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: var(--ink-2); animation: blink 1.2s infinite both; }
   .typing span:nth-child(2) { animation-delay: .2s; } .typing span:nth-child(3) { animation-delay: .4s; }
   @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
 
-  /* Composer */
   .composer { border-top: 1px solid var(--line); padding: 12px; }
-  .composer textarea { width: 100%; min-height: 52px; max-height: 160px; resize: vertical; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface); outline: none; }
-  .composer textarea:focus, .code input:focus { border-color: var(--series); box-shadow: 0 0 0 3px var(--band); }
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
-  .code { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 12.5px; }
-  .code input { width: 150px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; background: var(--surface); outline: none; }
-  .code.bad input { border-color: var(--err); }
-  .send { border: 0; border-radius: 9px; padding: 8px 16px; background: var(--accent); color: var(--accent-ink); font-weight: 600; cursor: pointer; }
-  .send:disabled { opacity: .45; cursor: default; }
+  .inputWrap { position: relative; }
+  .composer textarea { display: block; width: 100%; min-height: 56px; max-height: 180px; resize: vertical; border: 1px solid var(--line-strong); border-radius: 10px; padding: 12px 92px 12px 14px; background: var(--page); outline: none; transition: border-color var(--ease), box-shadow var(--ease); }
+  .composer textarea::placeholder { color: #6B7590; }
+  .composer textarea:focus, #code:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+  .send { position: absolute; right: 8px; bottom: 8px; min-width: 70px; height: 38px; border: 0; border-radius: var(--radius-sm); background: var(--accent); color: var(--accent-ink); font-weight: 650; cursor: pointer; transition: filter var(--ease), opacity var(--ease); }
+  .send:hover { filter: brightness(1.08); }
+  .send:disabled { opacity: .7; cursor: default; color: transparent; }
+  .send:disabled::after { content: ""; position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; border: 2px solid var(--accent-ink); border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .codeRow { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12.5px; color: var(--ink-2); min-height: 30px; }
+  .codeInput { display: inline-flex; align-items: center; gap: 6px; }
+  #code { width: 170px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 5px 9px; background: var(--page); outline: none; }
+  #codeWrap.bad #code { border-color: var(--neg); }
+  #codeWrap.bad .codeHint { color: #FFB4AE; }
+  .codeSet button { border: 0; background: none; padding: 0; color: var(--accent); cursor: pointer; font-size: 12.5px; }
+  #codeWrap.set .codeInput, #codeWrap.set .codeHint { display: none; }
+  #codeWrap:not(.set) .codeSet { display: none; }
+  .hint { margin-left: auto; }
+  @media (max-width: 600px) { .hint { display: none; } .log { padding: 14px; max-height: 65vh; } }
 
-  footer { max-width: 1320px; margin: 0 auto; padding: 4px 20px 28px; font-size: 12px; color: var(--ink-2); }
-  footer a { color: inherit; }
+  /* ---------- chart ---------- */
+  .chartCard { padding: 18px 18px 14px; }
+  .chartHead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .chartHead h3 { margin: 0; font-size: 15px; }
+  .chartHead p { margin: 2px 0 0; font-size: 13px; }
+  .ranges { display: flex; gap: 4px; flex-wrap: wrap; }
+  .ranges button, .ghost { border: 1px solid var(--line); background: transparent; color: var(--ink-2); border-radius: var(--radius-sm); padding: 5px 10px; font-size: 12.5px; cursor: pointer; transition: color var(--ease), background var(--ease), border-color var(--ease); }
+  .ranges button:hover, .ghost:hover { color: var(--ink); background: var(--raised); }
+  .ranges button.active { color: var(--accent); border-color: rgba(245,166,35,.45); background: var(--accent-tint); }
+  .chartBox { position: relative; height: 300px; }
+  @media (min-width: 900px) { .chartBox { height: 420px; } }
+  .source { margin: 12px 0 0; font-size: 12px; color: var(--ink-2); }
+
+  /* ---------- how it works ---------- */
+  .grid4 { display: grid; gap: 16px; grid-template-columns: 1fr; }
+  @media (min-width: 720px) { .grid4 { grid-template-columns: 1fr 1fr; } }
+  .feature { padding: 20px; transition: border-color var(--ease), background var(--ease); }
+  .feature:hover { border-color: var(--line-strong); background: #13203A; }
+  .feature .ic { width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; background: var(--accent-tint); color: var(--accent); margin-bottom: 12px; }
+  .feature h3 { margin: 0 0 4px; font-size: 15.5px; }
+  .feature p { margin: 0; color: var(--ink-2); font-size: 14px; }
+
+  /* ---------- about the data ---------- */
+  .defs { margin: 0; padding: 4px 20px; display: grid; grid-template-columns: 1fr; }
+  .defs > div { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .defs > div:first-child { border-top: 0; }
+  .defs dt { color: var(--ink-2); font-size: 13px; }
+  .defs dd { margin: 0; font-size: 14.5px; }
+  @media (min-width: 720px) { .defs > div { grid-template-columns: 200px 1fr; gap: 16px; } }
+
+  footer { margin-top: 56px; border-top: 1px solid var(--line); padding: 20px 0 32px; font-size: 12.5px; color: var(--ink-2); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; }
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="brand">
-    <div class="logo" aria-hidden="true">B</div>
-    <div>
-      <h1>Brent Crude Analyst</h1>
-      <p>Historical Brent spot analytics. Every figure is computed by code, not by the AI.</p>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#ask" aria-label="Brent Crude Analyst, home"><span class="logo" aria-hidden="true">B</span><span class="word">Brent Crude Analyst</span></a>
+    <nav class="links" id="links" aria-label="Sections">
+      <a href="#ask" data-sec="ask">Ask</a>
+      <a href="#chart-sec" data-sec="chart-sec">Chart</a>
+      <a href="#how" data-sec="how">How it works</a>
+      <a href="#data" data-sec="data">About the data</a>
+    </nav>
+    <div class="navRight">
+      <span class="ticker" title="Latest Brent spot close and change versus the previous trading day"><span id="asof">Loading…</span></span>
+      <a class="iconBtn" href="https://github.com/codingjunkies/brent-analyst" target="_blank" rel="noopener" aria-label="Source code on GitHub">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      </a>
+      <button class="iconBtn burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="links">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
     </div>
   </div>
-  <div class="asof" title="Latest observation in the dataset"><span class="dot"></span><span id="asof">Loading data…</span></div>
 </header>
 
-<main class="layout">
-  <div class="side">
-  <section class="panel chartPanel" aria-label="Brent spot price chart">
-    <div class="panelHead">
-      <div>
-        <h2>Brent spot price, USD per barrel</h2>
-        <p class="muted" id="rangeLabel">Daily, full history</p>
-      </div>
-      <button class="ghost" id="reset" hidden>Show full history</button>
-    </div>
-    <div class="chartBox"><canvas id="chart" role="img" aria-label="Line chart of the daily Brent spot price"></canvas></div>
-    <p class="source">Source: U.S. EIA via FRED, series DCOILBRENTEU. Spot price, not ICE Brent futures. <span id="asof2"></span></p>
-  </section>
-  <section class="panel about" aria-label="How it works">
-    <h2>How it works</h2>
-    <ol>
-      <li><span><strong>The AI plans, code calculates.</strong> Claude picks from five read-only tools (price lookup, change, event window, what-if, events list). All arithmetic runs in tested code.</span></li>
-      <li><span><strong>Every figure is cited.</strong> Answers name the series, dates and tool behind each number, and the data's as-of date.</span></li>
-      <li><span><strong>Checked against independent answers.</strong> An evaluation suite compares the agent with figures computed separately in pandas: 16/16 correct, zero wrongly confident answers.</span></li>
-      <li><span><strong>Knows its limits.</strong> Spot prices only, a curated and sourced events table, association not cause, no forecasts or advice.</span></li>
-    </ol>
-  </section>
-  </div>
+<main>
+  <!-- 1. Ask -->
+  <section class="block" id="ask">
+    <div class="wrap askCol">
+      <p class="eyebrow">Brent spot · 1987 to today</p>
+      <h1>Ask anything about Brent's history</h1>
+      <p class="lede">Price lookups, moves around market events, and buy-and-hold what-ifs. Every figure is computed by code, not by the AI, and cited to its source.</p>
 
-  <section class="panel chatPanel" aria-label="Ask a question">
-    <div class="log" id="log" aria-live="polite">
-      <div class="empty" id="empty">
-        <h2>Ask about Brent's history</h2>
-        <p class="muted">Price lookups, moves around market events, and buy-and-hold what-ifs. Answers cite the data and tools behind each figure. No forecasts or investment advice.</p>
-        <div class="examples" id="examples"></div>
+      <div class="card chat" aria-label="Conversation">
+        <div class="log" id="log" aria-live="polite">
+          <div class="empty" id="empty">
+            <p>Try an example</p>
+            <div class="examples" id="examples"></div>
+          </div>
+        </div>
+        <form class="composer" id="composer">
+          <div class="inputWrap">
+            <textarea id="q" maxlength="500" rows="2" placeholder="Ask a question, e.g. How did Brent move after Russia invaded Ukraine?" aria-label="Your question"></textarea>
+            <button class="send" id="send" type="submit" aria-label="Ask">Ask</button>
+          </div>
+          <div class="codeRow" id="codeWrap">
+            <label class="codeInput">🔒 <input id="code" type="password" autocomplete="off" placeholder="Access code" aria-label="Access code"></label>
+            <span class="codeHint">Needed to ask questions.</span>
+            <span class="codeSet">🔒 Access code ✓ · <button type="button" id="codeChange">change</button></span>
+            <span class="hint">Enter to send · Shift+Enter for a new line</span>
+          </div>
+        </form>
       </div>
     </div>
-    <form class="composer" id="composer">
-      <textarea id="q" maxlength="500" rows="2" placeholder="Ask a question, e.g. How did Brent move after Russia invaded Ukraine?" aria-label="Your question"></textarea>
-      <div class="bar">
-        <label class="code" id="codeWrap">Access code <input id="code" type="password" autocomplete="off" aria-label="Access code"></label>
-        <button class="send" id="send" type="submit">Ask</button>
+  </section>
+
+  <!-- 2. Chart -->
+  <section class="block" id="chart-sec">
+    <div class="wrap">
+      <h2 class="sec">Price chart</h2>
+      <p class="lede">The trading days behind each answer are highlighted automatically.</p>
+      <div class="card chartCard" aria-label="Brent spot price chart">
+        <div class="chartHead">
+          <div>
+            <h3>Brent spot price, USD per barrel</h3>
+            <p class="muted" id="rangeLabel">Daily, full history</p>
+          </div>
+          <div class="ranges" id="ranges" role="group" aria-label="Time range">
+            <button type="button" data-range="30">1M</button>
+            <button type="button" data-range="365">1Y</button>
+            <button type="button" data-range="1826">5Y</button>
+            <button type="button" data-range="3652">10Y</button>
+            <button type="button" data-range="max" class="active">Max</button>
+            <button type="button" class="ghost" id="reset" hidden>Clear highlight</button>
+          </div>
+        </div>
+        <div class="chartBox"><canvas id="chart" role="img" aria-label="Line chart of the daily Brent spot price"></canvas></div>
+        <p class="source">Source: U.S. EIA via FRED, series DCOILBRENTEU. Spot price, not ICE Brent futures.</p>
       </div>
-    </form>
+    </div>
+  </section>
+
+  <!-- 3. How it works -->
+  <section class="block" id="how">
+    <div class="wrap">
+      <h2 class="sec">How it works</h2>
+      <p class="lede">An AI agent that is only allowed to quote numbers produced by tested code.</p>
+      <div class="grid4">
+        <div class="card feature">
+          <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M16 15v2"/></svg></div>
+          <h3>The AI plans, code calculates</h3>
+          <p>Claude picks from five read-only tools; all arithmetic runs in unit-tested code.</p>
+        </div>
+        <div class="card feature">
+          <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10M7 11h10M7 15h6"/><path d="M5 3h14a2 2 0 0 1 2 2v14l-4-3H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg></div>
+          <h3>Every figure is cited</h3>
+          <p>Answers name the series, dates and tool behind each number, plus the data's as-of date.</p>
+        </div>
+        <div class="card feature">
+          <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></div>
+          <h3>Checked against independent answers</h3>
+          <p>An eval suite compares the agent with pandas-computed answers: 16/16, zero wrongly confident.</p>
+        </div>
+        <div class="card feature">
+          <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h0"/></svg></div>
+          <h3>Knows its limits</h3>
+          <p>Spot prices only, curated events, association not cause, no forecasts or advice.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. About the data -->
+  <section class="block" id="data">
+    <div class="wrap">
+      <h2 class="sec">About the data</h2>
+      <p class="lede">What the numbers are, where they come from, and what they can't tell you.</p>
+      <dl class="card defs">
+        <div><dt>Source</dt><dd>U.S. Energy Information Administration (EIA), retrieved from FRED (Federal Reserve Bank of St. Louis)</dd></div>
+        <div><dt>Series</dt><dd><a href="https://fred.stlouisfed.org/series/DCOILBRENTEU" target="_blank" rel="noopener" class="num">DCOILBRENTEU</a>: Europe Brent Spot Price FOB, USD per barrel, daily</dd></div>
+        <div><dt>Spot vs futures</dt><dd>This is the <strong>spot</strong> price, not ICE Brent futures. Levels and daily moves can differ from futures quotes.</dd></div>
+        <div><dt>Range</dt><dd id="dataRange">Loading…</dd></div>
+        <div><dt>As of</dt><dd><span id="asof2">Loading…</span>. FRED typically lags a few days; the dataset is refreshed manually.</dd></div>
+        <div><dt>Events</dt><dd>A curated table of 13 market events, each with a cited source. Events outside the table are unknown to the tools.</dd></div>
+        <div><dt>Limitations</dt><dd>Moves around events show association, not cause. What-ifs assume one barrel at spot and ignore costs, rolls and FX. No forecasts or investment advice.</dd></div>
+      </dl>
+    </div>
   </section>
 </main>
 
 <footer>
-  Historical spot prices only. Moves around events show association, not cause, and only events in a curated, sourced table are known. Not investment advice.
-  · <a href="https://github.com/codingjunkies/brent-analyst" target="_blank" rel="noopener">Source code</a>
+  <div class="wrap">
+    <span>Historical spot prices only. Association, not cause. Not investment advice.</span>
+    <a href="https://github.com/codingjunkies/brent-analyst" target="_blank" rel="noopener">Source code on GitHub</a>
+  </div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -184,6 +309,17 @@ const DAY = 86400000;
 const fmtDate = (ms, opts) => new Date(ms).toLocaleDateString("en-GB", { timeZone: "UTC", ...opts });
 const longDate = (ms) => fmtDate(ms, { day: "numeric", month: "short", year: "numeric" });
 
+// ---------- top bar: scrolled state, mobile menu, active section ----------
+const nav = $("nav"), links = $("links"), burger = $("burger");
+addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 8), { passive: true });
+burger.onclick = () => { const open = links.classList.toggle("open"); burger.setAttribute("aria-expanded", open); };
+links.addEventListener("click", (e) => { if (e.target.tagName === "A") { links.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); } });
+const navLinks = [...links.querySelectorAll("a")];
+const spy = new IntersectionObserver((entries) => {
+  for (const en of entries) if (en.isIntersecting) navLinks.forEach((a) => a.classList.toggle("active", a.dataset.sec === en.target.id));
+}, { rootMargin: "-40% 0px -55% 0px" });
+document.querySelectorAll("section.block").forEach((s) => spy.observe(s));
+
 // ---------- chart ----------
 let chart = null, points = [], focus = null;
 const tok = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -194,8 +330,12 @@ const bandPlugin = {
     if (!focus) return;
     const { ctx, chartArea: a, scales: { x } } = c;
     const x0 = Math.max(a.left, x.getPixelForValue(focus.start)), x1 = Math.min(a.right, x.getPixelForValue(focus.end));
+    if (x1 < a.left || x0 > a.right) return;
     ctx.save(); ctx.fillStyle = tok("--band");
-    ctx.fillRect(x0, a.top, Math.max(3, x1 - x0), a.bottom - a.top); ctx.restore();
+    ctx.fillRect(x0, a.top, Math.max(3, x1 - x0), a.bottom - a.top);
+    ctx.strokeStyle = tok("--band-edge"); ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+    for (const px of [x0, x1]) if (px > a.left && px < a.right) { ctx.beginPath(); ctx.moveTo(px + .5, a.top); ctx.lineTo(px + .5, a.bottom); ctx.stroke(); }
+    ctx.restore();
   },
 };
 const crosshairPlugin = {
@@ -249,6 +389,7 @@ function buildChart() {
     data: { datasets: [{
       data: points, parsing: false, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4,
       pointHoverBorderWidth: 2, tension: 0,
+      borderColor: tok("--series"), pointHoverBackgroundColor: tok("--series"), pointHoverBorderColor: tok("--surface"),
       segment: { borderColor: (s) => focus && (s.p1.parsed.x < focus.start || s.p0.parsed.x > focus.end) ? tok("--series-muted") : tok("--series") },
     }] },
     options: {
@@ -258,32 +399,24 @@ function buildChart() {
       scales: {
         x: { type: "linear", border: { display: false }, grid: { display: false },
              afterBuildTicks: (s) => { s.ticks = calendarTicks(s.min, s.max); },
-             ticks: { maxRotation: 0, color: () => tok("--ink-2"), font: { size: 11 }, callback: (v) => tickLabel(v, span()) } },
-        y: { border: { display: false }, grid: { color: () => tok("--grid"), drawTicks: false },
-             ticks: { padding: 8, color: () => tok("--ink-2"), font: { size: 11 }, callback: (v) => "$" + v } },
+             ticks: { maxRotation: 0, color: tok("--ink-2"), font: { size: 11 }, callback: (v) => tickLabel(v, span()) } },
+        y: { border: { display: false }, grid: { color: tok("--grid"), drawTicks: false },
+             ticks: { padding: 8, color: tok("--ink-2"), font: { size: 11 }, callback: (v) => "$" + v } },
       },
       plugins: {
         legend: { display: false },
         decimation: { enabled: true, algorithm: "lttb", samples: 900 },
         tooltip: {
-          displayColors: false, backgroundColor: () => tok("--surface"), titleColor: () => tok("--ink-2"), bodyColor: () => tok("--ink"),
-          borderColor: () => tok("--line"), borderWidth: 1, padding: 10, titleFont: { size: 11, weight: "normal" }, bodyFont: { size: 13, weight: "600" },
+          displayColors: false, backgroundColor: tok("--raised"), titleColor: tok("--ink-2"), bodyColor: tok("--ink"),
+          borderColor: tok("--line-strong"), borderWidth: 1, padding: 10, cornerRadius: 8,
+          titleFont: { size: 11, weight: "normal" }, bodyFont: { size: 13, weight: "600" },
           callbacks: { title: (it) => longDate(it[0].parsed.x), label: (it) => "$" + it.parsed.y.toFixed(2) + " / bbl" },
         },
       },
     },
     plugins: [bandPlugin, crosshairPlugin],
   });
-  applyTheme();
 }
-
-function applyTheme() {
-  if (!chart) return;
-  const ds = chart.data.datasets[0];
-  ds.pointHoverBackgroundColor = tok("--series"); ds.pointHoverBorderColor = tok("--surface"); ds.borderColor = tok("--series");
-  chart.update("none");
-}
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
 // Zoom to [x0, x1] and fit the y-axis to the visible prices.
 function setView(x0, x1) {
@@ -296,10 +429,23 @@ function setView(x0, x1) {
   chart.update("none");
 }
 
+function setActiveRange(key) {
+  document.querySelectorAll("#ranges [data-range]").forEach((b) => b.classList.toggle("active", b.dataset.range === key));
+}
+
 function showFull() {
   focus = null;
   setView(points[0].x, points.at(-1).x);
   $("rangeLabel").textContent = `Daily, ${longDate(points[0].x)} to ${longDate(points.at(-1).x)}`;
+  $("reset").hidden = true;
+  setActiveRange("max");
+}
+
+function showRange(days) {
+  focus = null;
+  const end = points.at(-1).x, start = Math.max(points[0].x, end - days * DAY);
+  setView(start, end);
+  $("rangeLabel").textContent = `Daily, ${longDate(start)} to ${longDate(end)}`;
   $("reset").hidden = true;
 }
 
@@ -311,42 +457,73 @@ function showFocus(f) {
   setView(Math.max(points[0].x, s - pad), Math.min(points.at(-1).x, e + pad));
   $("rangeLabel").textContent = s === e ? `Highlighted: ${longDate(s)}` : `Highlighted: ${longDate(s)} to ${longDate(e)}`;
   $("reset").hidden = false;
+  setActiveRange(null);
 }
 $("reset").onclick = showFull;
+document.querySelectorAll("#ranges [data-range]").forEach((b) => {
+  b.onclick = () => { if (!points.length) return; if (b.dataset.range === "max") showFull(); else { showRange(Number(b.dataset.range)); setActiveRange(b.dataset.range); } };
+});
 
 fetch("/api/prices").then((r) => r.json()).then((d) => {
   points = d.rows.map(([date, y]) => ({ x: Date.parse(date), y }));
-  const asOf = longDate(Date.parse(d.as_of));
-  $("asof").textContent = `Data as of ${asOf}`;
-  $("asof2").textContent = `Data as of ${asOf}.`;
+  const last = points.at(-1), prev = points.at(-2);
+  const chg = (last.y / prev.y - 1) * 100;
+  $("asof").innerHTML = `Brent <strong class="num">$${last.y.toFixed(2)}</strong> ` +
+    `<span class="num ${chg >= 0 ? "up" : "down"}">${chg >= 0 ? "▲" : "▼"}${Math.abs(chg).toFixed(1)}%</span>` +
+    `<span class="tAsOf"> · as of ${esc(d.as_of)}</span>`;
+  $("asof2").textContent = longDate(Date.parse(d.as_of));
+  $("dataRange").textContent = `${longDate(points[0].x)} to ${longDate(last.x)} · ${points.length.toLocaleString("en-GB")} trading days`;
   buildChart(); showFull();
 }).catch(() => { $("asof").textContent = "Data unavailable"; });
 
 // ---------- chat ----------
-const log = $("log"), q = $("q"), send = $("send"), code = $("code");
+const log = $("log"), q = $("q"), send = $("send"), code = $("code"), codeWrap = $("codeWrap");
 code.value = localStorage.getItem("accessCode") || "";
+codeWrap.classList.toggle("set", !!code.value);
+$("codeChange").onclick = () => { codeWrap.classList.remove("set"); code.focus(); code.select(); };
 
 for (const text of EXAMPLES) {
   const b = document.createElement("button");
   b.type = "button";
-  b.innerHTML = `${esc(text)}<span aria-hidden="true">→</span>`;
+  b.textContent = text;
   b.onclick = () => { q.value = text; ask(); };
   $("examples").appendChild(b);
 }
 
-function esc(s) { return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
-// Tiny, safe markdown: escape first, then **bold** and "- " bullet lists.
+// Inline formatting on already-escaped text: **bold**, and colour explicitly signed figures (+/-) green/red.
+// Only the colour changes; the text is never altered.
+function inline(s) {
+  return s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[\s(])([+\-−]\$?\d[\d,]*(?:\.\d+)?%?)/g, (m, pre, n) => `${pre}<span class="${n[0] === "+" ? "pos" : "neg"}">${n}</span>`);
+}
+
+// Tiny, safe markdown. Bullet lists made entirely of "**Label:** value" lines become a two-column stat table.
+// Returns the body HTML and the "Source: ..." line separately (shown as muted meta).
 function render(md) {
-  const out = []; let list = false;
-  for (const raw of esc(md).split("\n")) {
-    const line = raw.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-    if (/^\s*[-*] /.test(line)) { if (!list) { out.push("<ul>"); list = true; } out.push("<li>" + line.replace(/^\s*[-*] /, "") + "</li>"); continue; }
-    if (list) { out.push("</ul>"); list = false; }
-    if (line.trim()) out.push("<p>" + line + "</p>");
+  const out = [], sources = [];
+  let items = [];
+  const flush = () => {
+    if (!items.length) return;
+    const pairs = items.map((t) => t.match(/^\*\*(.+?)\*\*\s*:?\s*(.+)$/));
+    if (pairs.every(Boolean)) {
+      out.push(`<dl class="stats">${pairs.map((p) => `<dt>${inline(esc(p[1].replace(/:$/, "")))}</dt><dd>${inline(esc(p[2]))}</dd>`).join("")}</dl>`);
+    } else {
+      out.push(`<ul>${items.map((t) => `<li>${inline(esc(t))}</li>`).join("")}</ul>`);
+    }
+    items = [];
+  };
+  for (const raw of md.split("\n")) {
+    if (/^\s*[-*] /.test(raw)) { items.push(raw.replace(/^\s*[-*] /, "")); continue; }
+    flush();
+    const line = raw.trim();
+    if (!line) continue;
+    if (/^source:/i.test(line)) { sources.push(line); continue; }
+    out.push(`<p>${inline(esc(line))}</p>`);
   }
-  if (list) out.push("</ul>");
-  return out.join("");
+  flush();
+  return { html: out.join(""), source: sources.join(" ") };
 }
 
 function add(kind, html) {
@@ -374,20 +551,24 @@ async function ask() {
       body: JSON.stringify({ question }),
     });
     const data = await res.json().catch(() => ({ error: "Unexpected server response." }));
-    $("codeWrap").classList.toggle("bad", res.status === 401);
+    codeWrap.classList.toggle("bad", res.status === 401);
+    if (res.status === 401) codeWrap.classList.remove("set");
+    else if (accessCode) codeWrap.classList.add("set");
     if (!res.ok) { bot.classList.add("error"); bot.querySelector(".body").innerHTML = esc(data.error || "Request failed."); return; }
 
     const n = data.tool_calls.length;
+    const { html, source } = render(data.answer);
     const calls = data.tool_calls.map((c) => `<code>${esc(c.name)}(${esc(JSON.stringify(c.input))})</code>`).join("");
-    bot.querySelector(".body").innerHTML = render(data.answer);
+    bot.querySelector(".body").innerHTML = html;
     bot.insertAdjacentHTML("beforeend",
       `<div class="meta">` +
-        (n ? `<details class="calls"><summary>Computed by ${n} tool call${n === 1 ? "" : "s"} · ${esc(data.model)} · ${data.requests_left_today} questions left today</summary>${calls}</details>`
+        (n && source ? `<span class="src">${esc(source)}</span>` : "") +
+        (n ? `<details class="calls"><summary>How this was computed: ${n} tool call${n === 1 ? "" : "s"} · ${esc(data.model)} · ${data.requests_left_today} questions left today</summary>${calls}</details>`
            : `<span>No data tools used · ${data.requests_left_today} questions left today</span>`) +
-        (data.focus ? `<button type="button" class="showOnChart">Show on chart</button>` : "") +
+        (data.focus ? `<button type="button" class="showOnChart">Show on chart →</button>` : "") +
       `</div>`);
     if (data.focus) {
-      bot.querySelector(".showOnChart").onclick = () => showFocus(data.focus);
+      bot.querySelector(".showOnChart").onclick = () => { showFocus(data.focus); $("chart-sec").scrollIntoView({ block: "start" }); };
       showFocus(data.focus);
     }
     log.scrollTop = log.scrollHeight;
