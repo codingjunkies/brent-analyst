@@ -69,7 +69,7 @@ Out-of-range dates, invalid dates and unknown events return an `error`, never a 
 |---|---|---|
 | **Agentic stack with accurate, dependable agents for fund managers** | A tool-using agent where the model never does arithmetic. Strict JSON-schema tools, a 5-call cap, and a system prompt requiring citations, exact quoting, association-not-cause wording, and refusal of forecasts and advice. Unknown events and out-of-range dates produce a question back to the user, not a guess. | `src/agent.ts`, `src/tools.ts` |
 | **Data infrastructure** | A reproducible download from the source (FRED `DCOILBRENTEU`). One dataset with provenance and an as-of date. A hand-verified events table where every date has a cited source URL, and the two crash periods are checked against the price data. Every tool result carries provenance. | `scripts/fetch_brent.ts`, `data/` |
-| **Dashboards** | A responsive web page, mobile and desktop, light and dark. The price chart zooms to and shades the trading days behind each answer, with hover crosshair and tooltip. Each answer shows the exact tool calls used. | `public/index.html`, `functions/api/` |
+| **Dashboards** | A responsive web page, mobile and desktop, light and dark. The price chart zooms to and shades the trading days behind each answer, with hover crosshair and tooltip. Each answer shows the exact tool calls used. | `public/`, `functions/api/` |
 | **Version-controlled, robust code** | Git history per phase. 17 unit tests, including hand-checkable cases for the drawdown and percentile maths. An independent pandas implementation of every answer, an LLM evaluation harness, and TypeScript strict mode. Secrets live only in Cloudflare and git-ignored files. Cost controls: access code, daily cap in KV, cheapest model, 800-token answer limit. | `tests/`, `scripts/make_answers.py` |
 
 ## Evaluation: is it dependable?
@@ -166,7 +166,10 @@ src/tools.ts             the five tools (all maths)
 src/agent.ts             agent loop, tool definitions, system prompt
 functions/api/chat.ts    POST: access code, daily cap, agent; GET: data label
 functions/api/prices.ts  GET: price series for the chart
-public/index.html        the web page (vanilla JS + Chart.js)
+public/index.html        Ask + chart page (vanilla JS + Chart.js)
+public/about.html        How it works + About the data
+public/styles.css        shared styles, dark and light themes
+public/site.js           shared nav, theme toggle, price ticker
 scripts/fetch_brent.ts   one-off FRED download
 scripts/make_answers.py  independent golden answers (pandas)
 scripts/ask.ts           command-line client
