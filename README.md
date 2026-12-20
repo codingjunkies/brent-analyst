@@ -63,9 +63,9 @@ All five are plain TypeScript functions. They are read-only and deterministic, a
 
 Out-of-range dates, invalid dates and unknown events return an `error`, never a substitute number.
 
-## How this addresses the role
+## What this project demonstrates
 
-| Job requirement | What is in this project | Where |
+| Area | What is in this project | Where |
 |---|---|---|
 | **Agentic stack with accurate, dependable agents for fund managers** | A tool-using agent where the model never does arithmetic. Strict JSON-schema tools, a 5-call cap, and a system prompt requiring citations, exact quoting, association-not-cause wording, and refusal of forecasts and advice. Unknown events and out-of-range dates produce a question back to the user, not a guess. | `src/agent.ts`, `src/tools.ts` |
 | **Data infrastructure** | A reproducible download from the source (FRED `DCOILBRENTEU`). One dataset with provenance and an as-of date. A hand-verified events table where every date has a cited source URL, and the two crash periods are checked against the price data. Every tool result carries provenance. | `scripts/fetch_brent.ts`, `data/` |
