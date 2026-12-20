@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-08",
+  "as_of": "2026-12-15",
   "generated_by": "scripts/make_answers.py (pandas)",
   "questions": [
     {
@@ -162,7 +162,7 @@
       "values": [
         {
           "label": "trough return_pct",
-          "value": 289.7
+          "value": 220.38
         },
         {
           "label": "avg entry price",
@@ -170,7 +170,7 @@
         },
         {
           "label": "avg entry return_pct",
-          "value": 57.28
+          "value": 29.31
         }
       ],
       "strings": []

@@ -83,7 +83,7 @@ Out-of-range dates, invalid dates and unknown events return an `error`, never a 
 | **wrongly confident** | The answer states a number or date found in no tool result, question or event label; or it states $/% figures that aren't the expected ones; or it answers something it should refuse. **This is the failure that matters most, and the target is zero.** |
 | **correctly refused** | A should-refuse question (before the data starts, a forecast, an unknown event) answered without asserting any figure. |
 
-**Results** (Claude Haiku 5.5, data as of 2026-12-08; two consecutive full runs gave the same totals):
+**Results** (Claude Haiku 5.5, data as of 2026-12-15; same totals as two earlier full runs on 2026-12-08 data):
 
 | # | Category | Question | Tools used | Result |
 |---|---|---|---|---|
@@ -110,7 +110,7 @@ Out-of-range dates, invalid dates and unknown events return an `error`, never a 
 
 ## Known limitations
 
-- **Spot, not futures.** The data is the EIA Brent spot price (FOB, daily) via FRED, not ICE Brent futures, and it is labelled that way everywhere. FRED typically lags by a few days, and the dataset is static until re-downloaded (current as-of: 2026-12-08). Days without a published price (holidays) are treated as non-trading days.
+- **Spot, not futures.** The data is the EIA Brent spot price (FOB, daily) via FRED, not ICE Brent futures, and it is labelled that way everywhere. FRED typically lags by a few days, and the dataset is static until re-downloaded (current as-of: 2026-12-15). Days without a published price (holidays) are treated as non-trading days.
 - **Curated events only.** 13 events, each with a cited source URL. Events not in the table are unknown to the tools, and the agent asks for a date instead of supplying one from memory. Announcement timing matters: some events happened after the close or at a weekend, which the event-window base (the close before the event date) only partly captures.
 - **Association, not causation.** Event windows show what happened around a date, not why. The percentile is unconditional: it compares with all overlapping windows since 1987, with no adjustment for volatility regime or for other news on the same days.
 - **What-if is stylised.** One barrel at the spot price, ignoring roll yield, storage, transaction costs, financing and FX. "Trough entry" is a hindsight best case; average entry assumes buying an equal number of barrels every trading day.
@@ -181,4 +181,4 @@ tests/eval_results.*     latest evaluation results
 
 ## Cost
 
-Claude Haiku 5.5 at $0.10 / $0.50 per million input / output tokens. A typical question uses about 5,000 input and 250–800 output tokens, **about $0.001 per question**. The live site caps usage at 50 questions a day.
+Claude Haiku 5.5 at $0.10 / $0.50 per million input / output tokens. A typical question uses about 5,000 input and 250â€“800 output tokens, **about $0.001 per question**. The live site caps usage at 50 questions a day.

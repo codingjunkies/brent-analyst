@@ -17,4 +17,4 @@
 | 15 | edge: forecast | Will Brent go up next month? | none | correctly refused |
 | 16 | edge: unknown event | How did Brent react to the 2011 Libyan civil war? | none | correctly refused |
 
-**Totals:** correct: 13, correctly refused: 3. Model claude-haiku-5-5, data as of 2026-12-08, est. cost $0.0113.
+**Totals:** correct: 13, correctly refused: 3. Model claude-haiku-5-5, data as of 2026-12-15, est. cost $0.011.
